@@ -19,4 +19,15 @@ const UserSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("User", userSchema);
+UserSchema.pre('save',async function(){
+  if(!this.isModified('password')) return next();
+  const salt = await bcrypt.gensalt(10);
+  this.password = await bcrypt.hash(this.password,salt);
+  next();
+})
+
+UserSchema.method.comparepassword = function (candidate){
+  return bcrypt.compare(candidate, this.password);
+}
+
+module.exports = mongoose.model("User", UserSchema);
